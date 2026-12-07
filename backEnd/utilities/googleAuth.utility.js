@@ -6,7 +6,6 @@ dotenv.config();
 const CLIENT_ID = process.env.CLIENT_ID;
 const CLIENT_SECRET = process.env.CLIENT_SECRET;
 
-// frontend ka redirect "postmessage" tha tumhari chats me
 export const oauth2client = new google.auth.OAuth2(
   CLIENT_ID,
   CLIENT_SECRET,

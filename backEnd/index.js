@@ -33,24 +33,25 @@ app.use(
   })
 );
 app.use(cookieParser());
-app.use("/uploads", express.static("uploads"));
+app.use("/api/v1/uploads", express.static("uploads"));
 
 // routes
-app.use("/user", UserRoutes);
-app.use("/product", ProductRoutes);
-app.use("/blog", BlogRoutes);
-app.use("/inquiry", InquiryRoutes);
-app.use("/stripe", PaymentRoute);
-app.use("/newsletter", NewsletterRoute);
-app.use("/orders", OrdersRoute);
+app.use("/api/v1/health", (req, res) => res.json("ok"));
+app.use("/api/v1/user", UserRoutes);
+app.use("/api/v1/product", ProductRoutes);
+app.use("/api/v1/blog", BlogRoutes);
+app.use("/api/v1/inquiry", InquiryRoutes);
+app.use("/api/v1/stripe", PaymentRoute);
+app.use("/api/v1/newsletter", NewsletterRoute);
+app.use("/api/v1/orders", OrdersRoute);
 
 //error middleware
 app.use(errorMiddleWare);
 
 // listen
-// app.listen(PORT, () => {
-//   console.log(`listening on http://localhost:${PORT}`);
-// });
+app.listen(PORT, () => {
+  console.log(`listening on http://localhost:${PORT}`);
+});
 
 // for vercel
 export default app;

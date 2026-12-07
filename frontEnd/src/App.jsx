@@ -19,7 +19,6 @@ import InquiriesManagementPage from "./Admin/InquiriesManagementPage";
 import ContentManagementPage from "./Admin/ContentManagementPage";
 import ProtectedRoute from "../utilities/ProtectedRoute";
 import AdminProtectedRoute from "../utilities/AdminProtectedRoute";
-import { Toaster } from "react-hot-toast";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ShopChilds from "./Pages/Shop/ShopChilds";
@@ -28,13 +27,17 @@ import BlogsManagement from "./Admin/BlogsManagement";
 import SuccessPage from "./Pages/SuccessPage";
 import CancelPage from "./Pages/CancelPage";
 import Policies from "./Pages/Footer/Policies";
-import { getUserThunk } from "../store/users/user.thunk";
+import { getUserThunk, health } from "../store/users/user.thunk";
 import { getAllProductThunk } from "../store/products/product.thunk";
 import "@n8n/chat/style.css";
 import { createChat } from "@n8n/chat";
 import "./index.css";
+import toast, { Toaster } from "react-hot-toast";
 
 function App() {
+  const dispatch = useDispatch();
+  const { userProfile } = useSelector((state) => state.userSlice);
+
   useEffect(() => {
     const handleScroll = () => {
       const chatWrapper = document.querySelector(".chat-window-wrapper");
@@ -67,12 +70,18 @@ function App() {
     });
   }, []);
 
-  const dispatch = useDispatch();
-  const { userProfile } = useSelector((state) => state.userSlice);
-
   useEffect(() => {
-    dispatch(getUserThunk());
-    dispatch(getAllProductThunk());
+    const serverHealth = async () => {
+      try {
+        await dispatch(health()).unwrap()
+        dispatch(getUserThunk());
+        dispatch(getAllProductThunk());
+      } catch (error) {
+        toast.error("Failed to reach the server!");
+      }
+    }
+
+    serverHealth()
   }, [dispatch]);
 
   return (

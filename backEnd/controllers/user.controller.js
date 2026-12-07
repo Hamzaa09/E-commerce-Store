@@ -50,11 +50,10 @@ export const loginUser = asyncHandler(async (req, res, next) => {
 });
 
 export const updateUser = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const userId = req.user?._id;
+  if (!userId) return next(new ErrorHandler("User Not Found!", 404));
 
-  if (!_id) return next(new ErrorHandler("User Not Found!", 404));
-
-  const User = await UserModel.findByIdAndUpdate(_id, req.body, {
+  const User = await UserModel.findByIdAndUpdate(userId, req.body, {
     new: true,
   });
 
@@ -67,14 +66,13 @@ export const updateUser = asyncHandler(async (req, res, next) => {
 });
 
 export const getUser = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
-
-  if (!_id) {
+  const userId = req.user?._id;
+  if (!userId) {
     res.send("User not found");
     return;
   }
 
-  const User = await UserModel.findById({ _id });
+  const User = await UserModel.findById({ userId });
 
   if (!User) {
     res.send("Error getting an Account");
@@ -191,13 +189,13 @@ export const signupUserFacebook = asyncHandler(async (req, res, next) => {
 //cart , favorite & orders
 
 export const addToCart = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const userId = req.user?._id;
   const { id } = req.body;
 
-  const userId = _id;
   const productId = id;
 
-  if (!userId || !productId) return next(new ErrorHandler("Id error!", 405));
+  if (!userId) return next(new ErrorHandler("Login required!", 401));
+  if (!productId) return next(new ErrorHandler("Id error!", 400));
 
   let user = await UserModel.findById(userId);
   if (!user) return next(new ErrorHandler("User not Found!", 404));
@@ -208,9 +206,9 @@ export const addToCart = asyncHandler(async (req, res, next) => {
   user = await UserModel.findByIdAndUpdate(
     userId,
     { $push: { cart: productId } },
-    { new: true }
+    { new: true },
   );
-  if (!user) return next(new ErrorHandler("User not updated!", 404));
+  if (!user) return next(new ErrorHandler("Failed to update cart!", 500));
 
   res.status(201).json({
     success: true,
@@ -224,7 +222,8 @@ export const addToCart = asyncHandler(async (req, res, next) => {
 export const deleteCart = asyncHandler(async (req, res, next) => {
   const { userId, productId } = req.query;
 
-  if (!userId || !productId) return next(new ErrorHandler("Id error!", 405));
+  if (!userId) return next(new ErrorHandler("Login required!", 401));
+  if (!productId) return next(new ErrorHandler("Id error!", 400));
 
   let user = await UserModel.findById(userId);
   if (!user) return next(new ErrorHandler("User not Found!", 404));
@@ -234,9 +233,9 @@ export const deleteCart = asyncHandler(async (req, res, next) => {
     {
       $pull: { cart: productId },
     },
-    { new: true }
+    { new: true },
   );
-  if (!product) return next(new ErrorHandler("Product not Found!", 404));
+  if (!product) return next(new ErrorHandler("Failed to update product!", 500));
 
   res.status(201).json({
     success: true,
@@ -247,11 +246,9 @@ export const deleteCart = asyncHandler(async (req, res, next) => {
 });
 
 export const getCart = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const userId = req.user?._id;
 
-  const userId = _id;
-
-  // if (!userId) return next(new ErrorHandler("Id error!", 405));
+  if (!userId) return next(new ErrorHandler("Id error!", 401));
 
   let user = await UserModel.findById(userId);
   if (!user) return next(new ErrorHandler("User not Found!", 404));

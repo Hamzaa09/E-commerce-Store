@@ -8,7 +8,7 @@ export const createBlog = asyncHandler(async (req, res, next) => {
 
   let existingBlog = await BlogModel.findOne({ blogTitle });
   if (existingBlog) {
-    return next(new ErrorHandler("Blog already exists!", 405));
+    return next(new ErrorHandler("Blog already exists!", 409));
   }
 
   const data = { blogTitle, blogContent };

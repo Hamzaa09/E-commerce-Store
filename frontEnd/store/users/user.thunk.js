@@ -2,11 +2,26 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../utilities/axios.instance";
 import { toast } from "react-hot-toast";
 
+export const health = createAsyncThunk(
+  "/health",
+  async (_, { rejectWithValue }) => {
+    try {
+      const request = await axiosInstance.get("/health");
+
+      return request.data;
+    } catch (err) {
+      console.log(err);
+      const errMessage = err.response?.data?.error || "Failed to reach the server!";
+      return rejectWithValue(errMessage);
+    }
+  },
+);
+
 export const signupUserThunk = createAsyncThunk(
   "/user/signup",
   async (
     { userName, email, password, confirmPassword },
-    { rejectWithValue }
+    { rejectWithValue },
   ) => {
     try {
       const request = await axiosInstance.post("/user/signup", {
@@ -20,10 +35,9 @@ export const signupUserThunk = createAsyncThunk(
     } catch (err) {
       console.log(err);
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const loginUserThunk = createAsyncThunk(
@@ -39,10 +53,9 @@ export const loginUserThunk = createAsyncThunk(
     } catch (err) {
       console.log(err);
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getUserThunk = createAsyncThunk(
@@ -54,10 +67,9 @@ export const getUserThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getAllUsersThunk = createAsyncThunk(
@@ -69,10 +81,9 @@ export const getAllUsersThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getAllUsersCountThunk = createAsyncThunk(
@@ -84,17 +95,16 @@ export const getAllUsersCountThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const updateUserThunk = createAsyncThunk(
   "/user/update",
   async (
     { userName, email, number, address, password, confirmPassword, country },
-    { rejectWithValue }
+    { rejectWithValue },
   ) => {
     try {
       const request = await axiosInstance.patch("/user/update", {
@@ -110,10 +120,9 @@ export const updateUserThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const logoutUserThunk = createAsyncThunk(
@@ -125,10 +134,9 @@ export const logoutUserThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       errMessage = err?.response?.data?.err;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 // using google
@@ -137,16 +145,15 @@ export const signupUserGoogleThunk = createAsyncThunk(
   async ({ code }, { rejectWithValue }) => {
     try {
       const request = await axiosInstance.get(
-        `/user/signupGoogle?code=${code}`
+        `/user/signupGoogle?code=${code}`,
       );
 
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 // using fb
@@ -161,10 +168,9 @@ export const signupUserFacebookThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error || "Something went wrong";
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 //cart, favorite, orders
@@ -180,7 +186,7 @@ export const getCartThunk = createAsyncThunk(
       const errMessage = err.response?.data?.error || "Something went wrong";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const addToCartThunk = createAsyncThunk(
@@ -194,7 +200,7 @@ export const addToCartThunk = createAsyncThunk(
       const errMessage = err.response?.data?.error || "Something went wrong";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const deleteCartThunk = createAsyncThunk(
@@ -210,5 +216,5 @@ export const deleteCartThunk = createAsyncThunk(
       const errMessage = err.response?.data?.error || "Something went wrong";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );

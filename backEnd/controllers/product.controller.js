@@ -3,48 +3,6 @@ import { ProductModel } from "../models/products.model.js";
 import ErrorHandler from "../utilities/customError.utility.js";
 import { uploadToCloudinary } from "../utilities/cloudinary.utility.js";
 
-// export const addProduct = asyncHandler(async (req, res, next) => {
-//   const {
-//     productName,
-//     productStock,
-//     productDescription,
-//     productPrice,
-//     productBrand,
-//     productCategory,
-//     productDiscount,
-//   } = req.body;
-
-//   let imageFiles = [];
-//   const uploadResults = await Promise.all(
-//     req.files.map((file) => uploadToCloudinary(file.buffer))
-//   );
-
-//   imageFiles = uploadResults
-//     .filter((result) => result !== null)
-//     .map((result) => result.secure_url);
-
-//   let product = await ProductModel.findOne({ productName });
-//   if (product) {
-//     return next(new ErrorHandler("Product Exists!", 409));
-//   }
-
-//   product = await ProductModel.create({
-//     productName,
-//     productStock,
-//     productDescription,
-//     productPrice,
-//     productBrand,
-//     productCategory,
-//     productDiscount,
-//     productImages: imageFiles,
-//   });
-
-//   res.status(201).json({
-//     success: true,
-//     response: { product },
-//   });
-// });
-
 export const addProduct = asyncHandler(async (req, res, next) => {
   const {
     productName,

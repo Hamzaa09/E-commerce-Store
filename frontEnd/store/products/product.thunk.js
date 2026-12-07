@@ -34,7 +34,6 @@ export const addProductThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err.response?.data?.error;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
   }
@@ -52,7 +51,6 @@ export const getProductsThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.reponse?.data?.error;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
   }
@@ -69,7 +67,6 @@ export const getPopularProductsThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.reponse?.data?.error;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
   }
@@ -86,7 +83,6 @@ export const getDealsProductsThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.reponse?.data?.error;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
   }
@@ -103,7 +99,6 @@ export const getAllProductsThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.reponse?.data?.error;
-      toast.error(errMessage);
       return rejectWithValue(errMessage);
     }
   }

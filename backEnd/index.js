@@ -13,6 +13,8 @@ import RefreshRoute from "./routers/refresh.route.js";
 import cors from "cors";
 import { errorMiddleWare } from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
+import mongoSanitize from "express-mongo-sanitize";
 
 // pre reqs
 dotenv.config();
@@ -25,14 +27,19 @@ const PORT = process.env.PORT;
 connectDB();
 
 // middlewares
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+  }),
+);
 app.use(
   cors({
     origin: process.env.FRONTEND_URI,
     credentials: true,
   }),
 );
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use("/api/v1/uploads", express.static("uploads"));
 

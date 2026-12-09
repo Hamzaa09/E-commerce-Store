@@ -185,7 +185,7 @@ const CartPage = () => {
                         dispatch(getCartThunk());
                         return;
                       }
-                      toast.error("Error Occured!");
+                      toast.error("Login Failed!");
                     }}
                     className="p-1 sm:p-2 w-fit h-full bg-[#c5172e] text-white hover:cursor-pointer transition duration-200 ease-in-out active:translate-y-1 flex justify-around items-center text-xl"
                   >

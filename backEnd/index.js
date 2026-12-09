@@ -9,6 +9,7 @@ import InquiryRoutes from "./routers/inquiry.routes.js";
 import PaymentRoute from "./routers/payment.route.js";
 import NewsletterRoute from "./routers/newsletter.route.js";
 import OrdersRoute from "./routers/order.route.js";
+import RefreshRoute from "./routers/refresh.route.js";
 import cors from "cors";
 import { errorMiddleWare } from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
@@ -30,7 +31,7 @@ app.use(
   cors({
     origin: process.env.FRONTEND_URI,
     credentials: true,
-  })
+  }),
 );
 app.use(cookieParser());
 app.use("/api/v1/uploads", express.static("uploads"));
@@ -44,14 +45,17 @@ app.use("/api/v1/inquiry", InquiryRoutes);
 app.use("/api/v1/stripe", PaymentRoute);
 app.use("/api/v1/newsletter", NewsletterRoute);
 app.use("/api/v1/orders", OrdersRoute);
+app.use("/api/v1/token", RefreshRoute);
 
 //error middleware
 app.use(errorMiddleWare);
 
 // listen
-app.listen(PORT, () => {
-  console.log(`listening on http://localhost:${PORT}`);
-});
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`listening on http://localhost:${PORT}`);
+  });
+}
 
 // for vercel
 export default app;

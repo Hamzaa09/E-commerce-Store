@@ -218,7 +218,7 @@ const ContactPage = () => {
               <div>
                 <p className="text-lg font-semibold">Email:</p>
                 <p className="py-2 text-lg text-Gray font-medium">
-                  hamza-dev@gmail.com
+                  hamza036513@gmail.com
                 </p>
               </div>
             </div>

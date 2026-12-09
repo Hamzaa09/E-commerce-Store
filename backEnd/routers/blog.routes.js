@@ -28,6 +28,6 @@ router.patch(
   updateBlog
 );
 router.delete("/deleteblog", authCheckMiddleware, adminCheck, deleteBlog);
-router.get("/getsingleblog", authCheckMiddleware, adminCheck, getsingleblog);
+router.get("/getsingleblog", authCheckMiddleware, getsingleblog);
 
 export default router;

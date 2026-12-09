@@ -25,7 +25,7 @@ const BlogsDiv = ({ value }) => {
   const handleDelete = async (_id) => {
     const response = await dispatch(deleteBlogThunk(_id));
     if (!response?.payload?.success) {
-      toast.error(response?.payload?.message || "Process failed!");
+      toast.error(response?.payload || "Process failed!");
       return;
     }
 

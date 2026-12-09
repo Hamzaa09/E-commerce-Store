@@ -46,7 +46,7 @@ const BlogsManagement = () => {
       if (!singleBlog) {
         const response = await dispatch(createBlogThunk(data));
         if (!response?.payload?.success) {
-          toast.error(response?.payload?.message || "Process failed!");
+          toast.error(response?.payload || "Process failed!");
           return;
         }
 
@@ -61,7 +61,7 @@ const BlogsManagement = () => {
           updateBlogThunk({ _id: singleBlog._id, form: data })
         );
         if (!response?.payload?.success) {
-          toast.error(response?.payload?.message || "Process failed!");
+          toast.error(response?.payload || "Process failed!");
           return;
         }
 

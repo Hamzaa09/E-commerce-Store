@@ -10,7 +10,7 @@ export const getBlogThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage =
-        err?.response?.data?.message || "Error in getting blogs!";
+        err?.response?.data?.error || "Error in getting blogs!";
       return rejectWithValue(errMessage);
     }
   }
@@ -58,12 +58,11 @@ export const updateBlogThunk = createAsyncThunk(
       const request = await axiosInstance.patch("/blog/updateblog", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-
       return request.data;
     } catch (err) {
-      console.log(err);
+      console.log(err?.response?.data?.error)
       const errMessage =
-        err?.response?.data?.message || "Error in updating blogs!";
+        err?.response?.data?.error || "Error in updating blogs!";
       return rejectWithValue(errMessage);
     }
   }
@@ -82,7 +81,7 @@ export const deleteBlogThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage =
-        err?.response?.data?.message || "Error in deleting blogs!";
+        err?.response?.data?.error || "Error in deleting blogs!";
       return rejectWithValue(errMessage);
     }
   }
@@ -101,7 +100,7 @@ export const singleBlogThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage =
-        err?.response?.data?.message || "Error in deleting blogs!";
+        err?.response?.data?.error || "Error in deleting blogs!";
       return rejectWithValue(errMessage);
     }
   }

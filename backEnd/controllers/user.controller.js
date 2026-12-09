@@ -2,11 +2,17 @@ import { UserModel } from "../models/users.model.js";
 import { ProductModel } from "../models/products.model.js";
 import { asyncHandler } from "../utilities/asyncHandler.utility.js";
 import bcrypt from "bcrypt";
-import { generateToken } from "../utilities/jwtToken.js";
+import {
+  generateToken,
+  hashToken,
+  issueTokens,
+} from "../utilities/jwtToken.js";
 import ErrorHandler from "../utilities/customError.utility.js";
 import { oauth2client } from "../utilities/googleAuth.utility.js";
 import axios from "axios";
 import { google } from "googleapis";
+import store from "../store/memory.store.js";
+import { clearCookieOpts } from "../routers/refresh.route.js";
 
 export const signupUser = asyncHandler(async (req, res, next) => {
   const { userName, password, email } = req.body;
@@ -17,40 +23,40 @@ export const signupUser = asyncHandler(async (req, res, next) => {
   }
   const encryptedPass = await bcrypt.hash(password, 13);
 
-  const User = await UserModel.create({
+  const user = await UserModel.create({
     userName,
     email,
     password: encryptedPass,
   });
 
-  generateToken(res, User, 200);
+  const accessToken = await issueTokens(res, user);
+
   res.status(200).json({
     success: true,
-    User,
+    user,
+    accessToken,
   });
 });
 
 export const loginUser = asyncHandler(async (req, res, next) => {
   const { password, email } = req.body;
 
-  const User = await UserModel.findOne({ email });
+  const user = await UserModel.findOne({ email });
 
-  if (!User) return next(new ErrorHandler("Wrong Email or Password!", 401));
+  if (!user || !(await bcrypt.compare(password, user.password)))
+    return next(new ErrorHandler("Invalid Credentials!", 400));
 
-  const comparedPass = await bcrypt.compare(password, User.password);
+  const accessToken = await issueTokens(res, user);
 
-  if (!comparedPass)
-    return next(new ErrorHandler("Wrong Email or Password!", 401));
-
-  generateToken(res, User, 200);
   res.status(200).json({
     success: true,
-    User,
+    user,
+    accessToken,
   });
 });
 
 export const updateUser = asyncHandler(async (req, res, next) => {
-  const userId = req.user?._id;
+  const userId = req.user?.id;
   if (!userId) return next(new ErrorHandler("User Not Found!", 404));
 
   const User = await UserModel.findByIdAndUpdate(userId, req.body, {
@@ -66,13 +72,13 @@ export const updateUser = asyncHandler(async (req, res, next) => {
 });
 
 export const getUser = asyncHandler(async (req, res) => {
-  const userId = req.user?._id;
+  const userId = req.user?.id;
   if (!userId) {
     res.send("User not found");
     return;
   }
 
-  const User = await UserModel.findById({ userId });
+  const User = await UserModel.findById(userId);
 
   if (!User) {
     res.send("Error getting an Account");
@@ -119,15 +125,14 @@ export const getAllUsers = asyncHandler(async (req, res) => {
 });
 
 export const logoutUser = asyncHandler(async (req, res, next) => {
-  res
-    .status(200)
-    .cookie("token", "", {
-      expires: new Date(Date.now()),
-    })
-    .json({
-      success: true,
-      message: "Logout Successfull!",
-    });
+  const token = req.cookies.refreshToken;
+  if (token) await store.revoke(hashToken(token));
+
+  res.clearCookie("refreshToken", clearCookieOpts);
+  res.json({
+    success: true,
+    message: "Logged out",
+  });
 });
 
 export const signupUserGoogle = asyncHandler(async (req, res, next) => {
@@ -136,12 +141,11 @@ export const signupUserGoogle = asyncHandler(async (req, res, next) => {
   const { tokens } = await oauth2client.getToken(code);
   oauth2client.setCredentials(tokens);
 
-  const oauth2 = google.oauth2({
-    auth: oauth2client,
-    version: "v2",
+  const oauth2 = google.oauth2("v2");
+  const { data: profile } = await oauth2.userinfo.get({
+    access_token : tokens.access_token
   });
 
-  const { data: profile } = await oauth2.userinfo.get();
   const { email, name } = profile;
 
   let User = await UserModel.findOne({ email });
@@ -152,10 +156,12 @@ export const signupUserGoogle = asyncHandler(async (req, res, next) => {
     });
   }
 
-  generateToken(res, User, 200);
+  const accessToken = await issueTokens(res, User);
+
   res.status(200).json({
     success: true,
     User,
+    accessToken,
   });
 });
 
@@ -171,6 +177,15 @@ export const signupUserFacebook = asyncHandler(async (req, res, next) => {
 
   const { name, email } = response.data;
 
+  if (!email) {
+    return next(
+      new ErrorHandler(
+        "Email permission is required to sign in with Facebook.",
+        400,
+      ),
+    );
+  }
+
   let User = await UserModel.findOne({ email });
   if (!User) {
     User = await UserModel.create({
@@ -179,17 +194,19 @@ export const signupUserFacebook = asyncHandler(async (req, res, next) => {
     });
   }
 
-  generateToken(res, User, 200);
+  const accessToken_local = await issueTokens(res, User);
+
   res.status(200).json({
     success: true,
     User,
+    accessToken: accessToken_local,
   });
 });
 
 //cart , favorite & orders
 
 export const addToCart = asyncHandler(async (req, res, next) => {
-  const userId = req.user?._id;
+  const userId = req.user?.id;
   const { id } = req.body;
 
   const productId = id;
@@ -246,7 +263,7 @@ export const deleteCart = asyncHandler(async (req, res, next) => {
 });
 
 export const getCart = asyncHandler(async (req, res, next) => {
-  const userId = req.user?._id;
+  const userId = req.user?.id;
 
   if (!userId) return next(new ErrorHandler("Id error!", 401));
 

@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { axiosInstance } from "../../utilities/axios.instance";
+import { axiosInstance, setAccessToken } from "../../utilities/axios.instance";
 import { toast } from "react-hot-toast";
 
 export const health = createAsyncThunk(
@@ -10,8 +10,9 @@ export const health = createAsyncThunk(
 
       return request.data;
     } catch (err) {
-      console.log(err);
-      const errMessage = err.response?.data?.error || "Failed to reach the server!";
+      // console.log(err);
+      const errMessage =
+        err.response?.data?.error || "Failed to reach the server!";
       return rejectWithValue(errMessage);
     }
   },
@@ -33,8 +34,8 @@ export const signupUserThunk = createAsyncThunk(
 
       return request.data;
     } catch (err) {
-      console.log(err);
-      const errMessage = err.response?.data?.error || "Something went wrong";
+      // console.log(err);
+      const errMessage = err.response?.data;
       return rejectWithValue(errMessage);
     }
   },
@@ -48,12 +49,13 @@ export const loginUserThunk = createAsyncThunk(
         email,
         password,
       });
+      setAccessToken(request.data.accessToken)
 
       return request.data;
     } catch (err) {
-      console.log(err);
-      const errMessage = err.response?.data?.error || "Something went wrong";
-      return rejectWithValue(errMessage);
+      const error =
+        err.response?.data
+      return rejectWithValue(error);
     }
   },
 );
@@ -129,12 +131,13 @@ export const logoutUserThunk = createAsyncThunk(
   "/user/logout",
   async (_, { rejectWithValue }) => {
     try {
-      const request = await axiosInstance.post("/user/logout");
-
+      const request = await axiosInstance.post("/user/logout");      
       return request.data;
     } catch (err) {
       errMessage = err?.response?.data?.err;
       return rejectWithValue(errMessage);
+    } finally {
+      setAccessToken(null)
     }
   },
 );

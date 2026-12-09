@@ -51,8 +51,7 @@ const ProductsManagementPage = () => {
           updateProductThunk({ id: prodForUpdate._id, formValues: data })
         );
         if (!response?.payload?.success) {
-          toast.error(response?.payload?.message || "Process failed!");
-          window.location.reload()
+          toast.error(response?.payload || "Process failed!");
           return;
         }
 
@@ -65,7 +64,7 @@ const ProductsManagementPage = () => {
       } else {
         const response = await dispatch(addProductThunk(data));
         if (!response?.payload?.success) {
-          toast.error(response?.payload?.message || "Process failed!");
+          toast.error(response?.payload || "Process failed!");
           return;
         }
 

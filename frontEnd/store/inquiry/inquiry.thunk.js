@@ -26,7 +26,7 @@ export const getInquiryThunk = createAsyncThunk(
 
       return request.data;
     } catch (err) {
-      console.log(err);
+      // console.log(err);
       return rejectWithValue(err);
     }
   }

@@ -209,7 +209,6 @@ export const getIndependentRoutes = asyncHandler(async (req, res, next) => {
   const prodCategories = await ProductModel.find({}).distinct(
     "productCategory"
   );
-  // console.log(prodbrand.includes(category))
 
   const query = {};
   const sort = {};
@@ -438,13 +437,12 @@ export const getProductForUpdate = asyncHandler(async (req, res, next) => {
 
 export const deleteProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
-
   const product = await ProductModel.findByIdAndDelete(id);
-
+  
   if (!product) return next(new ErrorHandler("Product not found!", 404));
-
+  
   const remainingProds = await ProductModel.find();
-
+  
   res.status(204).json({
     response: {
       success: true,

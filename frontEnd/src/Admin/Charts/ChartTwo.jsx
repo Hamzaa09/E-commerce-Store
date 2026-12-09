@@ -14,7 +14,7 @@ const ChartTwo = () => {
     },
     labels: [
       `National: ${nationalCustomers}`,
-      `InterNational: ${allUsersCount - nationalCustomers}`,
+      `International: ${allUsersCount - nationalCustomers}`,
     ],
     legend: {
       position: "bottom",

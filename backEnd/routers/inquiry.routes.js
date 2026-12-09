@@ -5,7 +5,7 @@ import { adminCheck } from "../middlewares/admin.middleware.js";
 
 const router = express.Router();
 
-router.get("/getInquiry", authCheckMiddleware, adminCheck, getInquiry);
+router.get("/getInquiry", authCheckMiddleware, getInquiry);
 router.post("/sendInquiry", sendInquiry);
 
 export default router

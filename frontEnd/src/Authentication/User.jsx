@@ -56,7 +56,7 @@ const User = () => {
     const response = await dispatch(updateUserThunk(data));
 
     if (!response?.payload?.success) {
-      toast.error(response?.payload?.message || "Process failed!");
+      toast.error(response?.payload || "Process failed!");
       return;
     }
 
@@ -67,7 +67,7 @@ const User = () => {
   const handleLogout = async () => {
     const response = await dispatch(logoutUserThunk());
     if (!response?.payload?.success) {
-      return toast.error(response?.payload?.message || "Something went wrong");
+      return toast.error(response?.payload || "Something went wrong");
     }
 
     toast.success("Logout Successfull!");

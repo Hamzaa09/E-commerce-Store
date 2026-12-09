@@ -41,7 +41,7 @@ const Login = () => {
   const onSubmit = async (data) => {
     const response = await dispatch(loginUserThunk(data));
     if (!response?.payload?.success) {
-      toast.error(response?.payload?.message || "Something went wrong");
+      toast.error(response?.payload?.error || "Something went wrong");
       return;
     }
 
@@ -57,7 +57,7 @@ const Login = () => {
           signupUserGoogleThunk({ code: authResult.code })
         );
         if (!response.payload?.success) {
-          toast.error(response?.payload?.message || "Login failed!");
+          toast.error(response?.payload?.error || "Login failed!");
           return;
         }
         navigate("/user");
@@ -66,7 +66,7 @@ const Login = () => {
         toast.error("No Auth Code!");
       }
     } catch (err) {
-      toast.error("Error Occured!");
+      toast.error("Login Failed!");
     }
   };
 
@@ -85,7 +85,7 @@ const Login = () => {
     }
     const response = await dispatch(signupUserFacebookThunk({ accessToken }));
     if (!response.payload?.success) {
-      toast.error(response?.payload?.message || "SignUp failed!");
+      toast.error(response?.payload?.error || "SignUp failed!");
       return;
     }
 

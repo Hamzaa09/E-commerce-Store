@@ -18,8 +18,7 @@ const Products = ({ value }) => {
     if (response?.meta?.requestStatus === "fulfilled") {
       return toast.success("Deletion Successfull!");
     }
-
-    return toast.error("Deletion Error!");
+    return toast.error(response.payload || "Deletion Error!");
   };
 
   const handleUpdate = async (id) => {
@@ -38,7 +37,7 @@ const Products = ({ value }) => {
     } else {
       setAllProducts(completeProducts);
     }
-  }, [value, setAllProducts]);
+  }, [value, setAllProducts, completeProducts]);
 
   return (
     <>
@@ -90,15 +89,14 @@ const Products = ({ value }) => {
                     {[...Array(5)].map((_, i) => (
                       <FaStar
                         key={i}
-                        className={`${
-                          i <=
-                          product.productRating.reduce(
-                            (avg, item) => parseInt((item += avg / 5)),
-                            0
-                          )
+                        className={`${i <=
+                            product.productRating.reduce(
+                              (avg, item) => parseInt((item += avg / 5)),
+                              0
+                            )
                             ? "text-yellow-500"
                             : "text-GrayLight"
-                        }`}
+                          }`}
                       />
                     ))}
                   </td>

@@ -51,6 +51,6 @@ router.post("/getcartproducts", getCartProducts);
 router.post("/:category", getIndependentRoutes);
 router.get("/getAllProducts", getAllProducts);
 router.get("/getProductForUpdate", getProductForUpdate);
-router.delete("/deleteProduct/:id", deleteProduct);
+router.delete("/deleteProduct/:id", authCheckMiddleware, adminCheck, deleteProduct);
 
 export default router;

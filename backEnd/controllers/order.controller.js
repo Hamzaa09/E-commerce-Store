@@ -4,12 +4,12 @@ import { ProductModel } from "../models/products.model.js";
 import mongoose from "mongoose";
 
 export const emptyCart = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const { id: _id } = req.user;
 
   const user = await UserModel.findByIdAndUpdate(
     _id,
     { $set: { cart: [] } },
-    { new: true }
+    { new: true },
   );
 
   res.status(201).json({
@@ -21,13 +21,13 @@ export const emptyCart = asyncHandler(async (req, res, next) => {
 });
 
 export const addOrder = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const { id: _id } = req.user;
   const { orders } = req.body;
 
   const user = await UserModel.findByIdAndUpdate(
     _id,
     { $push: { orders: { $each: orders } } },
-    { new: true }
+    { new: true },
   );
 
   res.status(201).json({
@@ -39,7 +39,7 @@ export const addOrder = asyncHandler(async (req, res, next) => {
 });
 
 export const getAllOrders = asyncHandler(async (req, res, next) => {
-  const { _id } = req.user;
+  const { id: _id } = req.user;
   const user = await UserModel.findById(_id);
 
   const productIds = user.orders.map((element) => {
@@ -77,7 +77,7 @@ export const getAllOrdersAdmin = asyncHandler(async (req, res, next) => {
   const products = await Promise.all(
     productsIds.map(async (ids) => {
       return await ProductModel.find({ _id: { $in: ids } });
-    })
+    }),
   );
 
   res.status(200).json({

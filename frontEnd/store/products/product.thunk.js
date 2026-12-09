@@ -28,7 +28,7 @@ export const addProductThunk = createAsyncThunk(
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       return request.data;
@@ -36,7 +36,7 @@ export const addProductThunk = createAsyncThunk(
       const errMessage = err.response?.data?.error;
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getProductsThunk = createAsyncThunk(
@@ -53,7 +53,7 @@ export const getProductsThunk = createAsyncThunk(
       const errMessage = err?.reponse?.data?.error;
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getPopularProductsThunk = createAsyncThunk(
@@ -69,7 +69,7 @@ export const getPopularProductsThunk = createAsyncThunk(
       const errMessage = err?.reponse?.data?.error;
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getDealsProductsThunk = createAsyncThunk(
@@ -85,7 +85,7 @@ export const getDealsProductsThunk = createAsyncThunk(
       const errMessage = err?.reponse?.data?.error;
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getAllProductsThunk = createAsyncThunk(
@@ -101,7 +101,7 @@ export const getAllProductsThunk = createAsyncThunk(
       const errMessage = err?.reponse?.data?.error;
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const updateReviewThunk = createAsyncThunk(
@@ -116,10 +116,10 @@ export const updateReviewThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.response?.data?.error || "Error Updating!";
-      console.log(errMessage);
+      // console.log(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getNavThunk = createAsyncThunk(
@@ -131,10 +131,10 @@ export const getNavThunk = createAsyncThunk(
       return request.data;
     } catch (err) {
       const errMessage = err?.response?.data?.error || "Error!";
-      console.log(errMessage);
+      // console.log(errMessage);
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getIndependentRoutesThunk = createAsyncThunk(
@@ -152,7 +152,7 @@ export const getIndependentRoutesThunk = createAsyncThunk(
         err?.response?.data?.error || "Error from GetIndependent Route!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getCollectionDataThunk = createAsyncThunk(
@@ -168,7 +168,7 @@ export const getCollectionDataThunk = createAsyncThunk(
         err?.response?.data?.error || "Error from GetIndependent Route!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getSneakersThunk = createAsyncThunk(
@@ -186,7 +186,7 @@ export const getSneakersThunk = createAsyncThunk(
         err?.response?.data?.error || "Error from GetIndependent Route!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getSingleProductThunk = createAsyncThunk(
@@ -202,7 +202,7 @@ export const getSingleProductThunk = createAsyncThunk(
       const errMessage = err?.response?.data?.error || "Product Error!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getCartProductsThunk = createAsyncThunk(
@@ -219,7 +219,7 @@ export const getCartProductsThunk = createAsyncThunk(
         err?.response?.data?.error || "Error from Cart Products!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getProductForUpdateThunk = createAsyncThunk(
@@ -236,7 +236,7 @@ export const getProductForUpdateThunk = createAsyncThunk(
         err?.response?.data?.error || "Error in fetching product for updation!";
       return rejectWithValue(err);
     }
-  }
+  },
 );
 
 export const updateProductThunk = createAsyncThunk(
@@ -261,17 +261,17 @@ export const updateProductThunk = createAsyncThunk(
 
       const { data } = await axiosInstance.patch(
         `/product/updateProduct/${id}`,
-        formData
+        formData,
       );
 
       return data;
     } catch (err) {
-      console.log(err);
+      // console.log(err);
       const errMessage =
         err?.response?.data?.error || "Error in fetching product for updation!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const getAllProductThunk = createAsyncThunk(
@@ -286,7 +286,7 @@ export const getAllProductThunk = createAsyncThunk(
         err?.response?.data?.error || "Error in fetching all products!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );
 
 export const deleteProductThunk = createAsyncThunk(
@@ -294,14 +294,14 @@ export const deleteProductThunk = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     try {
       const request = await axiosInstance.delete(
-        `/product/deleteProduct/${id}`
+        `/product/deleteProduct/${id}`,
       );
 
+      console.log(request);
       return request.data;
     } catch (err) {
-      errMessage =
-        err?.response?.data?.error || "Error in fetching all products!";
+      const errMessage = err?.response?.data?.error || "Error in fetching all products!";
       return rejectWithValue(errMessage);
     }
-  }
+  },
 );

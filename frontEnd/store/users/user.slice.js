@@ -40,7 +40,7 @@ export const userSlice = createSlice({
     builder.addCase(signupUserThunk.fulfilled, (state, action) => {
       state.screenLoading = false;
       state.authCheck = true;
-      state.userProfile = action.payload?.User;
+      state.userProfile = action.payload?.user;
     });
     builder.addCase(signupUserThunk.rejected, (state, action) => {
       state.authCheck = false;
@@ -55,7 +55,7 @@ export const userSlice = createSlice({
     builder.addCase(loginUserThunk.fulfilled, (state, action) => {
       state.screenLoading = false;
       state.authCheck = true;
-      state.userProfile = action.payload.response.user;
+      state.userProfile = action.payload?.user;
     });
     builder.addCase(loginUserThunk.rejected, (state, action) => {
       state.screenLoading = false;
@@ -125,7 +125,7 @@ export const userSlice = createSlice({
       state.screenLoading = true;
     });
     builder.addCase(signupUserGoogleThunk.fulfilled, (state, action) => {
-      state.userProfile = action.payload.response.user;
+      state.userProfile = action.payload?.User;
       state.screenLoading = false;
       state.authCheck = true;
     });
@@ -140,7 +140,7 @@ export const userSlice = createSlice({
       state.screenLoading = true;
     });
     builder.addCase(signupUserFacebookThunk.fulfilled, (state, action) => {
-      state.userProfile = action.payload.response.user;
+      state.userProfile = action.payload?.User;
       state.screenLoading = false;
       state.authCheck = true;
     });

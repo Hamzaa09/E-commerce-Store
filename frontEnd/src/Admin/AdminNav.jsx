@@ -95,7 +95,7 @@ const AdminNav = () => {
         </div>
 
         {/* user profile  */}
-        <div className="relative flex gap-2 max-w-50 md:max-w-[15%] truncate justify-center items-center text-lg w-fit hover:cursor-pointer hover:bg-WhiteLight p-1 rounded-md px-2">
+        <Link to={'/user'} className="relative flex gap-2 max-w-50 md:max-w-[15%] truncate justify-center items-center text-lg w-fit hover:cursor-pointer hover:bg-WhiteLight p-1 rounded-md px-2">
           <img
             className="w-10 h-10 rounded-full"
             src="/ProfilePhoto.jpeg"
@@ -104,7 +104,7 @@ const AdminNav = () => {
             decoding="async"
           />
           <p className="truncate w-0 md:w-fit">Muhammad Hamza</p>
-        </div>
+        </Link>
       </div>
     </>
   );

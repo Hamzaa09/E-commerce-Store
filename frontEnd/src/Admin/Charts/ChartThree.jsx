@@ -1,84 +1,52 @@
 import Chart from "react-apexcharts";
 import { getAllOrdersAdminThunk } from "../../../store/orders/order.thunk";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 
-const ChartThree = ({ height }) => {
-  const monthNames = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const [Sales, setSales] = useState({
-    Jan: 0,
-    Feb: 0,
-    Mar: 0,
-    Apr: 0,
-    May: 0,
-    Jun: 0,
-    Jul: 0,
-    Aug: 0,
-    Sep: 0,
-    Oct: 0,
-    Nov: 0,
-    Dec: 0,
-  });
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+const ChartThree = ({ height = 350 }) => {
   const dispatch = useDispatch();
-  const { allOrdersDataAdmin, allOrdersAdmin } = useSelector(
-    (state) => state.orderSlice
-  );
+  const { allOrdersDataAdmin } = useSelector((state) => state.orderSlice);
 
   useEffect(() => {
-    dispatch(getAllOrdersAdminThunk());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (allOrdersDataAdmin) {
-      const orders = allOrdersDataAdmin.flatMap((user) => user.orders || []);
-      const monthly = {
-        Jan: 0,
-        Feb: 0,
-        Mar: 0,
-        Apr: 0,
-        May: 0,
-        Jun: 0,
-        Jul: 0,
-        Aug: 0,
-        Sep: 0,
-        Oct: 0,
-        Nov: 0,
-        Dec: 0,
-      };
-
-      orders.forEach((order) => {
-        const month = monthNames[new Date(order.orderedAt).getMonth()];
-
-        monthly[month] += 1;
-      });
-
-      setSales(monthly);
+    if (!allOrdersDataAdmin?.length) {
+      dispatch(getAllOrdersAdminThunk());
     }
-  }, [allOrdersAdmin, allOrdersDataAdmin]);
+  }, [dispatch, allOrdersDataAdmin?.length]);
+
+  const monthlySales = useMemo(() => {
+    const counts = new Array(12).fill(0);
+    if (!allOrdersDataAdmin?.length) return counts;
+
+    const currentYear = new Date().getFullYear();
+    const orders = allOrdersDataAdmin.flatMap((user) => user.orders || []);
+
+    orders.forEach((order) => {
+      const rawDate = order.createdAt || order.orderedAt;
+      if (!rawDate) return;
+
+      const date = new Date(rawDate);
+      if (isNaN(date.getTime()) || date.getFullYear() !== currentYear) return;
+
+      // Counts total units sold; use `+ 1` for line items or track orderId for unique orders
+      counts[date.getMonth()] += order.quantity || 1;
+    });
+
+    return counts;
+  }, [allOrdersDataAdmin]);
 
   const options = {
     chart: {
-      id: "basic-line",
-      toolbar: {
-        show: true,
-      },
+      id: "monthly-sales-bar",
+      toolbar: { show: true },
       width: "100%",
     },
     xaxis: {
-      categories: Array(monthNames)[0],
+      categories: MONTH_NAMES,
     },
     plotOptions: {
       bar: {
@@ -92,12 +60,8 @@ const ChartThree = ({ height }) => {
       {
         breakpoint: 768,
         options: {
-          chart: {
-            width: "100%",
-          },
-          legend: {
-            position: "bottom",
-          },
+          chart: { width: "100%" },
+          legend: { position: "bottom" },
         },
       },
     ],
@@ -106,7 +70,7 @@ const ChartThree = ({ height }) => {
   const series = [
     {
       name: "Sales",
-      data: Object.values(monthNames.map((month) => Sales[month])),
+      data: monthlySales,
     },
   ];
 

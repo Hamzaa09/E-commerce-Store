@@ -17,6 +17,8 @@ import toast from "react-hot-toast";
 import BreadCrum from "../Pages/Landing/Components/BreadCrum";
 import { getAllOrdersThunk } from "../../store/orders/order.thunk";
 import { Link } from "react-router-dom";
+import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+
 
 const User = () => {
   const { userProfile, screenLoading } = useSelector(
@@ -25,6 +27,8 @@ const User = () => {
   const { allOrdersData, allOrders } = useSelector((state) => state.orderSlice);
   const [updateForm, setUpdateForm] = useState(true);
   const dispatch = useDispatch();
+  const [expandedOrders, setExpandedOrders] = useState({});
+
 
   const {
     register,
@@ -38,7 +42,7 @@ const User = () => {
     dispatch(getAllOrdersThunk());
   }, []);
 
-  useEffect(() => {}, [allOrders, userProfile]);
+  useEffect(() => { }, [allOrders, userProfile]);
 
   useEffect(() => {
     if (userProfile) {
@@ -203,9 +207,8 @@ const User = () => {
 
         {/* cancel & save  */}
         <div
-          className={`${
-            updateForm ? "h-0 opacity-0" : "h-fit opacity-100"
-          } w-full flex gap-2 py-2 justify-center items-center px-2 md:justify-end md:items-end`}
+          className={`${updateForm ? "h-0 opacity-0" : "h-fit opacity-100"
+            } w-full flex gap-2 py-2 justify-center items-center px-2 md:justify-end md:items-end`}
         >
           <button className="text-Gray py-2 lg:py-2 text-sm lg:text-md  font-medium w-[30%] bigSm:w-[20%] md:w-[14%] lg:w-[10%] rounded-md border border-GrayLight hover:cursor-pointer transition duration-200 ease-in-out mt-2 lg:mt-5 active:translate-y-1">
             CANCEL
@@ -226,11 +229,10 @@ const User = () => {
 
         {/* Logout  */}
         <div
-          className={`${
-            !updateForm
-              ? "h-0 opacity-0 pointer-events-none"
-              : "h-fit opacity-100 pointer-events-auto"
-          } w-full flex gap-2 py-2 justify-end items-center px-2 md:justify-end md:items-end`}
+          className={`${!updateForm
+            ? "h-0 opacity-0 pointer-events-none"
+            : "h-fit opacity-100 pointer-events-auto"
+            } w-full flex gap-2 py-2 justify-end items-center px-2 md:justify-end md:items-end`}
         >
           <Link
             to={"/admin/dashboard"}
@@ -264,87 +266,169 @@ const User = () => {
         <p>AMOUNT</p>
       </div>
 
-      {/* products div  */}
-      <div className="px-5 mt-5 md:px-10 2xl:w-[1500px] 2xl:mx-auto w-full flex gap-x-3 flex-col">
-        {allOrders?.map((product, index) => (
-          <div
-            key={index}
-            className={`item flex w-full items-stretch h-fit flex-row gap-1 justify-between md:border-1 border-transparent border-t-GrayLight py-3 lg:py-4`}
-          >
-            {/* images  */}
-            <div
-              className={`relative group flex justify-center items-center h-full lg:h-40 transition-all duration-300 ease-in-out w-[30%] md:w-[20%] lg:w-[15%]`}
-            >
-              {/* Normal Image */}
-              <img
-                src={product.productImages[1]}
-                className="w-full h-full object-cover transition-opacity duration-500 ease-in-out"
-                alt="product"
-              />
-            </div>
+      {/* orders containers */}
+      <div className="px-5 mt-5 md:px-10 2xl:w-[1500px] 2xl:mx-auto w-full flex flex-col gap-6 mb-10">
+        {(() => {
+          const groupedOrders = [];
+          const orderMap = {};
 
-            {/* content  */}
-            <div
-              className={`flex flex-col gap-3 md:flex-row justify-between items-start md:items-center w-[50%] flex-1 mx-3`}
-            >
-              {/* text  */}
-              <div className="flex flex-col justify-start items-start w-full md:w-[60%] lg:justify-between">
-                <p className="text-center font-medium text-Gray text-sm sm:text-base mt-1 ">
-                  {product.productName}
-                </p>
-                <h4
-                  className={`text-start font-medium tracking-wide text-md sm:text-lg w-full`}
-                >
-                  {product.productName}
-                </h4>
+          allOrders?.forEach((product, index) => {
+            const orderInfo = allOrdersData?.[index];
+            if (!orderInfo) return;
 
-                <div className="flex justify-center items-center gap-2 text-sm sm:text-base mt-1">
-                  <p className="text-center text-Gray font-bold tracking-wide">
-                    $
-                    {product.productDiscount
-                      ? (
-                          Number(product.productPrice) -
-                          (Number(product.productPrice) *
-                            product.productDiscount) /
-                            100
-                        ).toFixed(2)
-                      : product.productPrice.toFixed(2)}
+            const id = orderInfo.orderId || `order-${index}`;
+            if (!orderMap[id]) {
+              orderMap[id] = {
+                orderId: id,
+                status: orderInfo.status,
+                createdAt: orderInfo.createdAt,
+                items: [],
+              };
+              groupedOrders.push(orderMap[id]);
+            }
+
+            orderMap[id].items.push({
+              product,
+              orderInfo,
+            });
+          });
+
+          if (groupedOrders.length === 0) {
+            return <p className="text-Gray text-lg">No Orders Placed Yet!</p>;
+          }
+
+          return groupedOrders.map((order, orderIndex) => {
+            const isExpanded = expandedOrders[order.orderId] || false;
+            const visibleItems = isExpanded
+              ? order.items
+              : order.items.slice(0, 1);
+
+            const orderGrandTotal = order.items.reduce(
+              (sum, { product, orderInfo }) => {
+                const unitPrice = product.productDiscount
+                  ? Number(product.productPrice) -
+                  (Number(product.productPrice) * product.productDiscount) /
+                  100
+                  : Number(product.productPrice);
+                return sum + unitPrice * Number(orderInfo.quantity || 1);
+              },
+              0
+            );
+
+            return (
+              <div
+                key={order.orderId}
+                className="w-full border border-GrayLight rounded-lg p-4 md:p-6 bg-white"
+              >
+                {/* Order Container Header */}
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-3 mb-2 border-b border-GrayLight">
+                  <div className="flex flex-wrap items-center gap-4 text-base sm:text-lg">
+                    <span className="font-bold">Order #{orderIndex + 1}</span>
+                    {order.createdAt && (
+                      <span className="text-Gray text-sm sm:text-base">
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </span>
+                    )}
+                    <div className="flex gap-2">
+                      <span className="underline">Status:</span>
+                      <strong>{order.status || "Nill"}</strong>
+                    </div>
+                  </div>
+
+                  <p className="text-Red font-bold tracking-wide text-lg">
+                    Order Total: ${orderGrandTotal.toFixed(2)}
                   </p>
                 </div>
-              </div>
 
-              {/* status */}
-              <div className="flex flex-col bigSm:flex-row w-full md:flex-col gap-2 items-start md:items-start lg:justify-start mt-3 md:w-[40%] text-lg justify-between md:justify-center">
-                <div className="flex gap-2">
-                  <h2 className="underline">Status:</h2>
-                  <strong>{allOrdersData[index].status || "Nill"}</strong>
+                {/* Products inside this single order */}
+                <div className="w-full flex flex-col">
+                  {visibleItems.map(({ product, orderInfo }, idx) => (
+                    <div
+                      key={orderInfo._id || idx}
+                      className="item flex w-full items-center gap-3 justify-between border-b border-GrayLight last:border-b-0 py-2"
+                    >
+                      {/* Compact Image */}
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded overflow-hidden border border-GrayLight/50">
+                        <img
+                          src={product.productImages?.[1] || product.productImages?.[0]}
+                          className="w-full h-full object-cover"
+                          alt="product"
+                        />
+                      </div>
+
+                      {/* Compact Content */}
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center flex-1 mx-2 gap-1">
+                        {/* Text */}
+                        <div className="flex flex-col justify-start items-start sm:w-[60%]">
+                          <h4 className="text-start font-medium tracking-wide text-sm sm:text-base line-clamp-1">
+                            {product.productName}
+                          </h4>
+                          <p className="text-Gray font-semibold text-xs sm:text-sm">
+                            $
+                            {product.productDiscount
+                              ? (
+                                Number(product.productPrice) -
+                                (Number(product.productPrice) * product.productDiscount) / 100
+                              ).toFixed(2)
+                              : Number(product.productPrice).toFixed(2)}
+                          </p>
+                        </div>
+
+                        {/* Quantity */}
+                        <div className="flex items-center gap-1.5 text-sm sm:text-base sm:w-[40%]">
+                          <span className="text-Gray">Quan:</span>
+                          <strong>{orderInfo.quantity || "Nill"}</strong>
+                        </div>
+                      </div>
+
+                      {/* TOTAL */}
+                      <div className="flex justify-end items-center">
+                        <p className="text-Red font-bold tracking-wide text-sm sm:text-base">
+                          $
+                          {product.productDiscount
+                            ? (
+                              (Number(product.productPrice) -
+                                (Number(product.productPrice) * product.productDiscount) / 100) *
+                              Number(orderInfo.quantity || 1)
+                            ).toFixed(2)
+                            : (
+                              Number(product.productPrice) * Number(orderInfo.quantity || 1)
+                            ).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+
                 </div>
 
-                <div className="flex gap-2">
-                  <h2 className="underline">Quan:</h2>
-                  <strong>{allOrdersData[index].quantity || "Nill"}</strong>
-                </div>
+                {/* Show More / Show Less */}
+                {order.items.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedOrders((prev) => ({
+                        ...prev,
+                        [order.orderId]: !prev[order.orderId],
+                      }))
+                    }
+                    className="flex items-center gap-2 mt-2 text-blue-600 font-medium hover:cursor-pointer"
+                  >
+                    {isExpanded
+                      ? "Show Less"
+                      : `Show ${order.items.length - 1} More`}
+                    {isExpanded ? (
+                      <FiChevronUp className="w-4 h-4" />
+                    ) : (
+                      <FiChevronDown className="w-4 h-4" />
+                    )}
+                  </button>
+                )}
               </div>
-            </div>
-
-            {/* TOTAL */}
-            <div className="w-[20%] md:w-[10%] flex justify-end items-start">
-              <p className="text-center text-Red font-bold tracking-wide text-lg">
-                $
-                {product.productDiscount
-                  ? (
-                      (Number(product.productPrice) -
-                        (Number(product.productPrice) *
-                          product.productDiscount) /
-                          100) *
-                      allOrdersData[index].quantity
-                    ).toFixed(2)
-                  : product.productPrice.toFixed(2)}
-              </p>
-            </div>
-          </div>
-        ))}
+            );
+          });
+        })()}
       </div>
+
 
       <NewsLetter />
       <Footer />

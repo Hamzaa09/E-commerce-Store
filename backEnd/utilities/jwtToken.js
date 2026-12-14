@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import store from "../store/memory.store.js";
+import { store } from "../store/redis.store.js";
 
 export const generateToken = (res, user, statusCode) => {
   // token generation
@@ -30,7 +30,8 @@ export const generateToken = (res, user, statusCode) => {
   });
 };
 
-export const hashToken = (t) => crypto.createHash("sha256").update(t).digest("hex");
+export const hashToken = (t) =>
+  crypto.createHash("sha256").update(t).digest("hex");
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -40,9 +41,13 @@ const generateAccessToken = (user) =>
   });
 
 const generateRefreshToken = (user, family) =>
-  jwt.sign({ id: user._id }, process.env.REFRESH_TOKEN_SECRET, {
-    expiresIn: "7d",
-  });
+  jwt.sign(
+    { id: user._id, family, jti: crypto.randomUUID() },
+    process.env.REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: "7d",
+    },
+  );
 
 export const refreshCookieOptions = {
   httpOnly: true,
@@ -53,14 +58,13 @@ export const refreshCookieOptions = {
 
 export const issueTokens = async (res, user, family = crypto.randomUUID()) => {
   const refreshToken = generateRefreshToken(user, family);
-  
+
   await store.save({
     userId: user._id,
     tokenHash: hashToken(refreshToken),
     family,
-    expiresAt: Date.now() + REFRESH_TTL_MS,
   });
-  
+
   res.cookie("refreshToken", refreshToken, refreshCookieOptions);
   return generateAccessToken(user);
 };

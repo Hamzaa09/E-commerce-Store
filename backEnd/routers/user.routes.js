@@ -15,18 +15,22 @@ import {
 } from "../controllers/user.controller.js";
 import { authCheckMiddleware } from "../middlewares/auth.middleware.js";
 import { adminCheck } from "../middlewares/admin.middleware.js";
+import {
+  loginLimiter,
+  signupLimiter,
+} from "../middlewares/rateLimiter.middleware.js";
 
 const router = express();
 
-router.post("/signup", signupUser);
-router.post("/login", loginUser);
+router.post("/signup", signupLimiter, signupUser);
+router.post("/login", loginLimiter, loginUser);
+router.get("/signupGoogle", signupUserGoogle);
+router.post("/signupFacebook", signupUserFacebook);
 router.get("/get", authCheckMiddleware, getUser);
 router.get("/getAllUsers", authCheckMiddleware, getAllUsers);
 router.get("/getAllUsersCount", authCheckMiddleware, getAllUsersCount);
 router.patch("/update", authCheckMiddleware, updateUser);
 router.post("/logout", authCheckMiddleware, logoutUser);
-router.get("/signupGoogle", signupUserGoogle);
-router.post("/signupFacebook", signupUserFacebook);
 
 // cart, favorite and order
 router.post("/addtocart", authCheckMiddleware, addToCart);

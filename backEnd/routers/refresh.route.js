@@ -1,6 +1,6 @@
 import express from "express";
 import jwt from "jsonwebtoken";
-import store from "../store/memory.store.js";
+import { store } from "../store/redis.store.js";
 import {
   hashToken,
   issueTokens,
@@ -8,6 +8,8 @@ import {
 } from "../utilities/jwtToken.js";
 import { UserModel } from "../models/users.model.js";
 import { asyncHandler } from "../utilities/asyncHandler.utility.js";
+import ErrorHandler from "../utilities/customError.utility.js";
+import { refreshLimiter } from "../middlewares/rateLimiter.middleware.js";
 
 const router = express.Router();
 
@@ -17,7 +19,7 @@ export const clearCookieOpts = {
 };
 
 router.post(
-  "/refresh",
+  "/refresh", refreshLimiter,
   asyncHandler(async (req, res, next) => {
     const token = req.cookies.refreshToken;
     if (!token) return next(new ErrorHandler("No refresh Token!", 401));
@@ -31,17 +33,17 @@ router.post(
     }
 
     const hash = hashToken(token);
-    const stored = store.find(hash);
+    const stored = await store.find(hash);
 
     if (!stored || stored.revoked) {
       res.clearCookie("refreshToken", clearCookieOpts);
-      store.revokeFamily(payload.family);
+      await store.revokeFamily(payload.family);
       return next(
         new ErrorHandler("Token reuse detected, Login again please!", 403),
       );
     }
 
-    store.revoke(hash);
+    await store.revoke(hash);
 
     const user = await UserModel.findById(payload?.id);
     if (!user) return next(new ErrorHandler("No User found!", 401));

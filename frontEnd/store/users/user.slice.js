@@ -25,6 +25,7 @@ const initialState = {
   allUsers: null,
   allUsersCount: null,
   nationalCustomers: null,
+  internationalCustomers: null,
 };
 
 export const userSlice = createSlice({
@@ -63,8 +64,7 @@ export const userSlice = createSlice({
     });
 
     // get user
-    builder.addCase(getUserThunk.pending, (state, action) => {
-    });
+    builder.addCase(getUserThunk.pending, (state, action) => {});
     builder.addCase(getUserThunk.fulfilled, (state, action) => {
       state.screenLoading = false;
       state.userProfile = action.payload?.User;
@@ -81,6 +81,7 @@ export const userSlice = createSlice({
     builder.addCase(getAllUsersCountThunk.fulfilled, (state, action) => {
       state.allUsersCount = action.payload?.getAllUsersCount;
       state.nationalCustomers = action.payload?.nationalCustomers;
+      state.internationalCustomers = action.payload?.internationalCustomers;
     });
     builder.addCase(getAllUsersCountThunk.rejected, (state, action) => {});
 

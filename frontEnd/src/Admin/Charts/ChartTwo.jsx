@@ -3,10 +3,15 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 
 const ChartTwo = () => {
-  const { allUsersCount, nationalCustomers } = useSelector(
+  const { allUsersCount = 0, nationalCustomers = 0, internationalCustomers = 0 } = useSelector(
     (state) => state.userSlice
   );
-  const { allOrdersCount } = useSelector((state) => state.orderSlice);
+
+  // Not Specified users ka exact count (negative value se bachne ke liye Math.max)
+  const notSpecifiedCustomers = Math.max(
+    0,
+    allUsersCount - (nationalCustomers + internationalCustomers)
+  );
 
   const options = {
     chart: {
@@ -14,12 +19,13 @@ const ChartTwo = () => {
     },
     labels: [
       `National: ${nationalCustomers}`,
-      `International: ${allUsersCount - nationalCustomers}`,
+      `International: ${internationalCustomers}`,
+      `Not Specified: ${notSpecifiedCustomers}`,
     ],
     legend: {
       position: "bottom",
       horizontalAlign: "center",
-      fontSize: "18em",
+      fontSize: "16px", // "18em" bohot bara ho sakta hai, px zyada safe hai
       itemMargin: {
         horizontal: 5,
         vertical: 0,
@@ -37,7 +43,7 @@ const ChartTwo = () => {
           legend: {
             position: "bottom",
             horizontalAlign: "center",
-            fontSize: "17em",
+            fontSize: "14px",
             itemMargin: {
               horizontal: 5,
               vertical: 0,
@@ -48,10 +54,16 @@ const ChartTwo = () => {
     ],
   };
 
-  const series = [
-    (nationalCustomers / allUsersCount) * 100,
-    ((allUsersCount - nationalCustomers) / allUsersCount) * 100,
-  ];
+  // ApexCharts donut chart khud percentages calculate kar leta hai agar aap direct counts pass karein,
+  // lekin agar percentages hi bhejni hain toh 0 division handle karna zaroori hai:
+  const series =
+    allUsersCount > 0
+      ? [
+        Number(((nationalCustomers / allUsersCount) * 100).toFixed(1)),
+        Number(((internationalCustomers / allUsersCount) * 100).toFixed(1)),
+        Number(((notSpecifiedCustomers / allUsersCount) * 100).toFixed(1)),
+      ]
+      : [];
 
   return (
     <div className="w-full flex flex-col gap-5 justify-around items-center h-full">

@@ -89,6 +89,7 @@ const Login = () => {
       return;
     }
 
+    toast.success("Login Successfull!");
     navigate("/user");
   };
 
@@ -168,14 +169,12 @@ const Login = () => {
                 onClick={() => setShowPassword(!showPassword)}
               >
                 <IoEyeSharp
-                  className={`${
-                    showPassword ? "visible" : "hidden"
-                  } cursor-pointer`}
+                  className={`${showPassword ? "visible" : "hidden"
+                    } cursor-pointer`}
                 />
                 <FaRegEyeSlash
-                  className={`${
-                    showPassword ? "hidden" : "visible"
-                  } cursor-pointer`}
+                  className={`${showPassword ? "hidden" : "visible"
+                    } cursor-pointer`}
                 />
               </div>
             </div>
@@ -237,10 +236,7 @@ const Login = () => {
                   appId={import.meta.env.VITE_FACEBOOK_ID}
                   onSuccess={handleFacebookLoginSuccess}
                   onFail={(error) => {
-                    console.log(error);
-                  }}
-                  onProfileSuccess={() => {
-                    toast.success("Login Successful!");
+                    toast.error("SignUp failed!");
                   }}
                   className="hover:cursor-pointer"
                 >

@@ -153,8 +153,7 @@ export const signupUserGoogleThunk = createAsyncThunk(
 
       return request.data;
     } catch (err) {
-      const errMessage = err.response?.data?.error || "Something went wrong";
-      return rejectWithValue(errMessage);
+      return rejectWithValue(err.response?.data);
     }
   },
 );
@@ -170,8 +169,7 @@ export const signupUserFacebookThunk = createAsyncThunk(
 
       return request.data;
     } catch (err) {
-      const errMessage = err.response?.data?.error || "Something went wrong";
-      return rejectWithValue(errMessage);
+      return rejectWithValue(err.response?.data);
     }
   },
 );

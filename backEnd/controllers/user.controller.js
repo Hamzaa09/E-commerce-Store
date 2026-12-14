@@ -11,7 +11,7 @@ import ErrorHandler from "../utilities/customError.utility.js";
 import { oauth2client } from "../utilities/googleAuth.utility.js";
 import axios from "axios";
 import { google } from "googleapis";
-import store from "../store/memory.store.js";
+import { store } from "../store/redis.store.js";
 import { clearCookieOpts } from "../routers/refresh.route.js";
 
 export const signupUser = asyncHandler(async (req, res, next) => {
@@ -43,7 +43,22 @@ export const loginUser = asyncHandler(async (req, res, next) => {
 
   const user = await UserModel.findOne({ email });
 
-  if (!user || !(await bcrypt.compare(password, user.password)))
+  if (!user) return next(new ErrorHandler("Invalid Credentials!", 400));
+
+  if (user && !user.password) {
+    const provider =
+      user.login_with && user.login_with !== "local"
+        ? user.login_with
+        : "Google/Facebook";
+    return next(
+      new ErrorHandler(
+        `You signed in using ${provider},\nUse ${provider} option.`,
+        400,
+      ),
+    );
+  }
+
+  if (!(await bcrypt.compare(password, user.password)))
     return next(new ErrorHandler("Invalid Credentials!", 400));
 
   const accessToken = await issueTokens(res, user);
@@ -98,6 +113,10 @@ export const getAllUsersCount = asyncHandler(async (req, res) => {
     country: "Pakistan",
   }).countDocuments();
 
+  const internationalCustomers = await UserModel.find({
+    country: { $exists: true, $nin: ["Pakistan", null, "", "Not Added"] },
+  }).countDocuments();
+
   if (!getAllUsersCount) {
     res.send("Error getting an Account");
     return;
@@ -107,6 +126,7 @@ export const getAllUsersCount = asyncHandler(async (req, res) => {
     success: true,
     getAllUsersCount,
     nationalCustomers,
+    internationalCustomers,
   });
 });
 
@@ -143,7 +163,7 @@ export const signupUserGoogle = asyncHandler(async (req, res, next) => {
 
   const oauth2 = google.oauth2("v2");
   const { data: profile } = await oauth2.userinfo.get({
-    access_token : tokens.access_token
+    access_token: tokens.access_token,
   });
 
   const { email, name } = profile;
@@ -153,6 +173,7 @@ export const signupUserGoogle = asyncHandler(async (req, res, next) => {
     User = await UserModel.create({
       userName: name,
       email,
+      login_with: "Google",
     });
   }
 
@@ -179,10 +200,7 @@ export const signupUserFacebook = asyncHandler(async (req, res, next) => {
 
   if (!email) {
     return next(
-      new ErrorHandler(
-        "Email permission is required to sign in with Facebook.",
-        400,
-      ),
+      new ErrorHandler("Email is required to sign in with Facebook.", 400),
     );
   }
 
@@ -191,6 +209,7 @@ export const signupUserFacebook = asyncHandler(async (req, res, next) => {
     User = await UserModel.create({
       userName: name,
       email,
+      login_with: "Facebook",
     });
   }
 

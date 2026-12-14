@@ -14,17 +14,26 @@ import cors from "cors";
 import { errorMiddleWare } from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
-import mongoSanitize from "express-mongo-sanitize";
+import { sanitizeObject } from "./middlewares/sanitizeHelper.js";
 
 // pre reqs
 dotenv.config();
 
 // declarations
 const app = express();
-const PORT = process.env.PORT;
+app.set("trust proxy", 1);
 
-// db connection
-connectDB();
+const PORT = process.env.PORT || 8000;
+
+// db connection middleware (Vercel cold start safe)
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // middlewares
 app.use(
@@ -38,10 +47,16 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+  if (req.body) sanitizeObject(req.body);
+  if (req.params) sanitizeObject(req.params);
+  if (req.query) sanitizeObject(req.query);
+  next();
+});
 app.use(cookieParser());
-app.use("/api/v1/uploads", express.static("uploads"));
+// app.use("/api/v1/uploads", express.static("uploads"));
 
 // routes
 app.use("/api/v1/health", (req, res) => res.json("ok"));
@@ -49,8 +64,8 @@ app.use("/api/v1/user", UserRoutes);
 app.use("/api/v1/product", ProductRoutes);
 app.use("/api/v1/blog", BlogRoutes);
 app.use("/api/v1/inquiry", InquiryRoutes);
-app.use("/api/v1/stripe", PaymentRoute);
 app.use("/api/v1/newsletter", NewsletterRoute);
+app.use("/api/v1/stripe", PaymentRoute);
 app.use("/api/v1/orders", OrdersRoute);
 app.use("/api/v1/token", RefreshRoute);
 

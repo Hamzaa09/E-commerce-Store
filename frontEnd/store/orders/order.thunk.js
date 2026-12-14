@@ -17,9 +17,9 @@ export const emptyCartThunk = createAsyncThunk(
 
 export const addOrderThunk = createAsyncThunk(
   "/orders/addOrder",
-  async (orders, { rejectWithValue }) => {
+  async ({products}, { rejectWithValue }) => {
     try {
-      const { data } = await axiosInstance.post("/orders/addOrder", { orders });
+      const { data } = await axiosInstance.post("/orders/addOrder", { products });
 
       return data;
     } catch (err) {

@@ -2,7 +2,9 @@ import { asyncHandler } from "../utilities/asyncHandler.utility.js";
 import { ProductModel } from "../models/products.model.js";
 import ErrorHandler from "../utilities/customError.utility.js";
 import { uploadToCloudinary } from "../utilities/cloudinary.utility.js";
+import redis from "../connection/redis.connection.js";
 
+// cache affected
 export const addProduct = asyncHandler(async (req, res, next) => {
   const {
     productName,
@@ -26,7 +28,7 @@ export const addProduct = asyncHandler(async (req, res, next) => {
   let imageFiles = [];
   if (req.files && req.files.length > 0) {
     const uploadResults = await Promise.all(
-      req.files.map((file) => uploadToCloudinary(file.buffer))
+      req.files.map((file) => uploadToCloudinary(file.buffer)),
     );
 
     imageFiles = uploadResults
@@ -44,6 +46,12 @@ export const addProduct = asyncHandler(async (req, res, next) => {
     productDiscount,
     productImages: imageFiles,
   });
+
+  try {
+    await redis.del("products:all", "products:brand", "products:cat");
+  } catch (e) {
+    console.log("Cache invalidate error: ", e.message);
+  }
 
   res.status(201).json({
     success: true,
@@ -179,7 +187,7 @@ export const updateReviews = asyncHandler(async (req, res, next) => {
   const product = await ProductModel.findByIdAndUpdate(
     id,
     { $push: { productRating: value } },
-    { new: true }
+    { new: true },
   );
 
   res.status(201).json({
@@ -188,10 +196,29 @@ export const updateReviews = asyncHandler(async (req, res, next) => {
   });
 });
 
+// to cache
 export const getNav = asyncHandler(async (req, res, next) => {
   //get brand and category names
+  const cached_brand = await redis.get("products:brand");
+  const cached_cat = await redis.get("products:cat");
+
+  if (cached_brand && cached_cat) {
+    return res.status(200).json({
+      success: true,
+      response: {
+        prodbrand: JSON.parse(cached_brand),
+        prodcategory: JSON.parse(cached_cat),
+      },
+    });
+  }
+
   const prodbrand = await ProductModel.find({}).distinct("productBrand");
   const prodcategory = await ProductModel.find({}).distinct("productCategory");
+
+  if (prodbrand.length && prodcategory.length) {
+    await redis.set("products:brand", JSON.stringify(prodbrand), "EX", 1800);
+    await redis.set("products:cat", JSON.stringify(prodcategory), "EX", 1800);
+  }
 
   res.status(200).json({
     success: true,
@@ -207,7 +234,7 @@ export const getIndependentRoutes = asyncHandler(async (req, res, next) => {
 
   const prodbrand = await ProductModel.find({}).distinct("productBrand");
   const prodCategories = await ProductModel.find({}).distinct(
-    "productCategory"
+    "productCategory",
   );
 
   const query = {};
@@ -270,15 +297,15 @@ export const getCollectionData = asyncHandler(async (req, res, next) => {
   const totalProducts = await Promise.all(
     categories.map(
       async (cat) =>
-        await ProductModel.find({ productCategory: cat }).countDocuments()
-    )
+        await ProductModel.find({ productCategory: cat }).countDocuments(),
+    ),
   );
   const collectionProducts = await Promise.all(
     categories.map(async (cat) => {
       return await ProductModel.findOne({ productCategory: cat }).sort({
         createdAt: -1,
       });
-    })
+    }),
   );
 
   res.status(200).json({
@@ -354,12 +381,25 @@ export const singleProduct = asyncHandler(async (req, res, next) => {
   });
 });
 
+// cached
 export const getAllProducts = asyncHandler(async (req, res, next) => {
-  const allProducts = await ProductModel.find({});
+  const cached = await redis.get("products:all");
+  if (cached) {
+    res.status(200).json({
+      response: {
+        allProducts: JSON.parse(cached),
+      },
+    });
+    return;
+  }
 
-  if (!allProducts) {
+  const allProducts = await ProductModel.find({}).lean();
+
+  if (!allProducts.length) {
     return next(new ErrorHandler("Product Doesn't Exist!", 404));
   }
+
+  await redis.set("products:all", JSON.stringify(allProducts), "EX", 1800);
 
   res.status(200).json({
     response: {
@@ -368,6 +408,7 @@ export const getAllProducts = asyncHandler(async (req, res, next) => {
   });
 });
 
+// cache affected
 export const updateProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const {
@@ -388,7 +429,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
   let imageFiles = [];
   if (req.files && req.files.length > 0) {
     const uploadResults = await Promise.all(
-      req.files.map((file) => uploadToCloudinary(file.buffer))
+      req.files.map((file) => uploadToCloudinary(file.buffer)),
     );
 
     imageFiles = uploadResults
@@ -411,6 +452,12 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
     new: true,
     runValidators: true,
   });
+
+  try {
+    await redis.del("products:all", "products:brand", "products:cat");
+  } catch (e) {
+    console.log("Cache invalidate error: ", e.message);
+  }
 
   res.status(200).json({
     success: true,
@@ -435,15 +482,22 @@ export const getProductForUpdate = asyncHandler(async (req, res, next) => {
   });
 });
 
+// cache affected
 export const deleteProduct = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   const product = await ProductModel.findByIdAndDelete(id);
-  
+
   if (!product) return next(new ErrorHandler("Product not found!", 404));
-  
+
   const remainingProds = await ProductModel.find();
-  
-  res.status(204).json({
+
+  try {
+    await redis.del("products:all", "products:brand", "products:cat");
+  } catch (e) {
+    console.log("Cache invalidate error: ", e.message);
+  }
+
+  res.status(200).json({
     response: {
       success: true,
       message: "Deletion Successfull!",

@@ -12,7 +12,7 @@ import { upload } from "../middlewares/uploadFile.middleware.js";
 
 const router = express.Router();
 
-router.get("/getblog", authCheckMiddleware, getBlogs);
+router.get("/getblog", getBlogs);
 router.post(
   "/createblog",
   authCheckMiddleware,

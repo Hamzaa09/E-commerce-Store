@@ -1,29 +1,41 @@
 # JOGKAR - E-Commerce Store
 
-A fully custom-built e-commerce platform with a polished storefront, an admin dashboard for running the whole business, and an AI chat assistant to help customers about the store.
+A fully custom-built, production-grade MERN e-commerce platform with a polished storefront, a role-protected admin dashboard, hardened backend security, and an AI chat assistant to help customers about the store.
 
 <p align="right">
 
 [View Source Code](https://github.com/Hamzaa09/E-commerce-Store) &nbsp; | &nbsp;
 [Live Demo](https://e-commerce-store-clientside.vercel.app)
+
 </p>
 
 ## Overview
 
-A complete storefront-to-checkout experience, backed by an admin dashboard that gives full visibility and control over the store - products, users, blogs, and customer queries - all in one place.
+A complete storefront-to-checkout experience backed by an admin dashboard that gives full visibility and control over the store - products, orders, users, blogs, and customer queries - all in one place. Engineered with dual-token JWT authentication, Redis-backed rate limiting, atomic database transactions, and centralized error handling.
 
 ## Key Features
 
 **Storefront**
+
 - Polished, responsive UI with pagination and loading skeletons for a smooth browsing experience
+- Client-side form validation powered by `react-hook-form` for fast, reliable user inputs
 - AI-powered chat assistant that answers questions about the store
 - Multi-provider authentication - sign in with Google (via Google Sign-In), Facebook, or email
-- Shopping cart with full Stripe payment integration
+- Shopping cart and secure checkout with full Stripe payment integration
 
 **Admin Dashboard**
+
+- Protected via Role-Based Access Control (RBAC) to restrict administrative routes and actions
 - Complete store analytics and statistics at a glance
 - Manage products, users, blogs, and customer queries
-- Add and publish new products and blog posts directly from the dashboard
+- Upload product media via Cloudinary and publish new products and blog posts directly from the dashboard
+
+**Backend Architecture & Security**
+
+- **Authentication & Authorization:** Dual-token JWT flow (short-lived Access Tokens + Refresh Tokens) paired with Role-Based Access Control (RBAC)
+- **Rate Limiting & Security Hardening:** Redis-backed rate limiting to prevent brute-force and API abuse, alongside security middlewares (`helmet`, strict CORS, and request sanitization)
+- **Database Integrity:** MongoDB ACID transactions to ensure atomic order creation and inventory updates
+- **Code Quality & Reliability:** Centralized global error-handling middleware for consistent API error responses
 
 ## Tech Stack
 
@@ -42,6 +54,7 @@ A complete storefront-to-checkout experience, backed by an admin dashboard that 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 
 **Services & Integrations**
@@ -55,85 +68,109 @@ A complete storefront-to-checkout experience, backed by an admin dashboard that 
 
 ## Project Structure
 
-```
-└── E-commerce-Store/
-    ├── backEnd
-    │   ├── .gitignore
-    │   ├── connection
-    │   ├── controllers
-    │   ├── index.js
-    │   ├── middlewares
-    │   ├── models
-    │   ├── package-lock.json
-    │   ├── package.json
-    │   ├── routers
-    │   ├── uploads
-    │   ├── utilities
-    │   └── vercel.json
-    └── frontEnd
-        ├── .gitignore
-        ├── README.md
-        ├── eslint.config.js
-        ├── index.html
-        ├── package-lock.json
-        ├── package.json
-        ├── public
-        ├── src
-        ├── store
-        ├── utilities
-        ├── vercel.json
-        └── vite.config.js
+```text
+
+├── backEnd/
+│   ├── connection/
+│   ├── controllers/
+│   ├── middlewares/
+│   ├── models/
+│   ├── routers/
+│   ├── store/
+│   ├── uploads/
+│   ├── utilities/
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── index.js
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vercel.json
+├── frontEnd/
+│   ├── public/
+│   ├── src/
+│   ├── store/
+│   ├── utilities/
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── vercel.json
+│   └── vite.config.js
+├── .gitignore
+├── index.js
+└── README.md
 ```
 
 ## Setup & Run
 
 **1. Clone the repo**
+
 ```bash
 git clone https://github.com/Hamzaa09/E-commerce-Store.git
 cd E-commerce-Store
 ```
 
 **2. Backend setup**
+
 ```bash
-cd backend
+cd backEnd
 npm install
 ```
-Create a `.env` file in `backend/` with:
+
+Create a `.env` file in `backEnd/` with:
+
+```env
+PORT=
+NODE_ENV=
+MONGO_URI=
+FRONTEND_URI=
+JWT_TOKEN_PERIOD=
+JWT_TOKEN_PERIOD_LIMIT=
+JWT_TOKEN_SECRET=
+CLIENT_ID=
+CLIENT_SECRET=
+BACKEND_URI=
+IMAGE_URI=
+STRIPE_SECRET=
+EMAIL_USER=
+EMAIL_PASS=
+CLOUDINARY_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+CLOUDINARY_URL=
+
+ACCESS_TOKEN_SECRET=
+REFRESH_TOKEN_SECRET=
+REDIS_URL=
 ```
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-STRIPE_SECRET_KEY=your_stripe_secret_key
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-EMAIL_USER=your_email_address
-EMAIL_PASS=your_email_app_password
-```
+
 ```bash
 npm run dev
 ```
 
 **3. Frontend setup**
+
 ```bash
-cd frontend
+cd frontEnd
 npm install
 ```
-Create a `.env` file in `frontend/` with:
+
+Create a `.env` file in `frontEnd/` with:
+
+```env
+VITE_URI=
+VITE_GOOGLE_CLIENT_ID=
+VITE_FACEBOOK_ID=
+VITE_STRIPE_PUBLISHABLE_KEY=
+VITE_CHAT_WEBHOOK_URL=
 ```
-VITE_API_BASE_URL=http://localhost:5000
-VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
-VITE_GOOGLE_CLIENT_ID=your_google_client_id
-VITE_FACEBOOK_APP_ID=your_facebook_app_id
-VITE_N8N_WEBHOOK_URL=your_n8n_chat_webhook_url
-```
+
 ```bash
 npm run dev
 ```
-
-> **Note:** never commit real `.env` values - keep them local and add `.env` to `.gitignore`.
 
 ## Author
 
